@@ -1,22 +1,26 @@
 NOTES — GitHub Pages PWA
 
 USE
-- Open the secret Settings only by holding the footer for 3 seconds (except the acronym button). The palette is decorative. Holds suppress selection and the touch callout; note editing still supports text selection.
+- Open the secret Settings only by holding the footer for 3 seconds (except the acronym button). Holds suppress selection and the touch callout; note editing still supports text selection.
 - Enter a 3-letter Hacked user code. Changes save automatically on this device; Done only closes Settings.
 - Tap the title or body to edit. Both scroll in the central area, clipped behind the fixed header and footer.
 - Position and font size remain independently adjustable. The body moves down if a long title would overlap it.
-- Tap the bottom-right dots to arm acronym mode. Blue means armed. After the next different response produces an acronym, the button switches off automatically. Repeated responses preserve the armed state and the edited note.
+- Tap the bottom-right compose button to arm acronym mode. A blue ring on the default footer or a blue dot with custom images means armed. After the next different response produces an acronym, the button switches off automatically. Repeated responses preserve the armed state and the edited note.
 - Only a DIFFERENT API response replaces the body. Repeated responses preserve edits, even after reloading.
 - Clearing/changing the user code disconnects the previous source and clears its body and comparison baseline.
 - Reset all clears the note and settings after confirmation.
 
 APPEARANCE
-- Android Light is the available preset. The fixed artwork is recreated with SVG/CSS from the supplied reference.
-- Custom screenshot uploads and arbitrary font choices have been removed.
-- iPhone variants and Android Dark await their reference images and are unavailable for now.
-- Light mode is explicit and independent of the device's dark-mode setting. The native status bar is controlled by browser/PWA support; the app does not fabricate time or battery values.
-- Font uses Roboto with Noto Sans/Arial fallbacks. Header/footer spacing and gestures are shared across future appearances.
-- When the software keyboard opens, the footer is hidden instead of floating above it. The editor remains scrollable in the visible area; the footer returns after the keyboard closes.
+- iPhone Light and iPhone Dark use the owner's original header/footer images as separate image elements. Keep/Android is parked until new artwork is supplied.
+- The four original images from iphone.zip are included unchanged. See assets/README.txt for their original filenames.
+- Settings offers independent vertical positions for the header/footer in each mode, plus a preview. Negative values move up; positive values move down. Positions are bounded to keep the footer gesture and note reachable.
+- Each mode can have its own custom header and footer (JPG/PNG/WebP, up to 12 MB). Images are stored locally in IndexedDB, independently of the note/settings in localStorage. They are not uploaded to the API or GitHub.
+- Use default header/footer restores that slot for the active mode; Reset all removes all custom images and settings.
+- Images retain their proportions. On large screens their width is capped at 600px; unusually tall uploads are fitted within 25% of the viewport so the note stays usable.
+- The note is clipped behind the opaque header/footer masks, including when the images are moved. Both title and body scroll together; artwork and the acronym indicator stay fixed.
+- Explicit light/dark colors and theme metadata are independent of system appearance. Native status bar behavior remains dependent on Safari/iOS/PWA support; the app does not fabricate time or battery values.
+- Font uses the system Apple font on Apple devices and Helvetica/Arial fallbacks elsewhere.
+- While the keyboard is open, the footer is hidden; the editor fits in the visible area and remains scrollable.
 
 ACRONYMS
 - Lists are in characters.mjs, exactly in the supplied order.
@@ -29,12 +33,16 @@ ACRONYMS
 FILES
 - index.html / styles.css: English UI, fixed artwork and scrollable editable note.
 - app.mjs: auto-save, editor, controls and layout.
+- appearance.mjs / artwork-controller.mjs / image-store.mjs: per-mode geometry, image loading and IndexedDB storage.
 - note-core.mjs / characters.mjs: state, response comparison and acronym conversion.
 - note-poller.mjs: API polling with cancellation and stale-response protection.
 - manifest.webmanifest / sw.js / icons/: installable offline app shell.
 
 CHECKS
-Run npm test with Node.js 20 or later. No dependency installation or build is required.
+Run npm test with Node.js 20 or later. No build is required for the app.
+Run npm ci and npx playwright install chromium for browser tests, then npm run test:browser (or set CHROMIUM_PATH for an existing Chromium binary).
+Browser tests load the original default artwork and test interactions, storage and simulated keyboard behavior. Generated PNG fixtures are used only for custom-upload tests. Set ARTWORK_SCREENSHOT_DIR to save mobile light/dark screenshots for visual inspection.
+Run npm run check:assets before deployment to verify all four original images are present.
 Tests use mocked API responses, never real user codes.
 Browser visual checks on iPhone/Safari and Android remain necessary for mobile keyboard and native status-bar behavior.
 

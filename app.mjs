@@ -1,5 +1,7 @@
-import { defaults, ranges, restoreState, receiveText } from './note-core.mjs';
+import { ranges, restoreState, receiveText } from './note-core.mjs';
 import { NotePoller } from './note-poller.mjs';
+import { artworkBounds } from './appearance.mjs';
+import { setupArtwork } from './artwork-controller.mjs';
 
 const STORAGE_KEY = 'notes_v4';
 const LEGACY_KEY = 'nota_api_fondo_configurable_v3';
@@ -8,13 +10,15 @@ let state;
 try {
   state = restoreState(JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY) || 'null'));
 } catch {
-  state = { ...defaults };
+  state = restoreState(null);
 }
 const title = $('titleDisplay');
 const body = $('bodyDisplay');
 const viewport = $('noteViewport');
 const content = $('noteContent');
 const settings = $('settingsPanel');
+const app = $('app');
+let keyboardOpen = false;
 let layoutFrame = 0;
 
 function save() {
@@ -31,6 +35,21 @@ function save() {
 function layout() {
   cancelAnimationFrame(layoutFrame);
   layoutFrame = requestAnimationFrame(() => {
+    const style = getComputedStyle(app);
+    const profile = state.artwork[state.theme];
+    const bounds = artworkBounds({
+      headerHeight: $('headerImage').getBoundingClientRect().height,
+      footerHeight: $('footerImage').getBoundingClientRect().height,
+      safeTop: parseFloat(style.getPropertyValue('--safe-top')) || 0,
+      safeBottom: parseFloat(style.getPropertyValue('--safe-bottom')) || 0,
+      ...profile, keyboardOpen,
+    });
+    $('headerFrame').style.top = `${bounds.headerTop}px`;
+    $('footerFrame').style.bottom = `${bounds.footerBottom}px`;
+    $('noteHeader').style.height = `${bounds.top}px`;
+    $('noteFooter').style.height = `${bounds.bottom}px`;
+    viewport.style.top = `${bounds.top}px`;
+    viewport.style.bottom = `${bounds.bottom}px`;
     const height = viewport.clientHeight;
     for (const [element, prefix] of [[title, 'title'], [body, 'body']]) {
       element.style.left = `${state[`${prefix}X`]}%`;
@@ -47,6 +66,13 @@ function layout() {
 
 function syncControls() {
   $('userCode').value = state.userCode;
+  $('appearance').value = state.theme;
+  for (const key of ['headerOffset', 'footerOffset']) {
+    $(key).value = state.artwork[state.theme][key];
+    $(`${key}Label`).value = `${state.artwork[state.theme][key]} px`;
+  }
+  $('artworkPreview').style.setProperty('--preview-header-offset', `${state.artwork[state.theme].headerOffset / 3}px`);
+  $('artworkPreview').style.setProperty('--preview-footer-offset', `${state.artwork[state.theme].footerOffset / 3}px`);
   for (const key of Object.keys(ranges)) {
     $(key).value = state[key];
     $(`${key}Label`).value = `${state[key]}${key.endsWith('Size') ? ' px' : '%'}`;
@@ -59,6 +85,28 @@ function syncControls() {
   $('acronymBtn').setAttribute('aria-pressed', String(state.acronymEnabled));
   $('acronymBtn').title = `Acronym mode: ${state.acronymEnabled ? 'on' : 'off'}`;
   layout();
+}
+
+const artwork = setupArtwork({ getTheme: () => state.theme, onLayout: layout });
+function applyTheme() {
+  document.documentElement.dataset.theme = state.theme;
+  document.querySelector('meta[name="theme-color"]').content = state.theme === 'dark' ? '#000000' : '#ffffff';
+  document.querySelector('meta[name="color-scheme"]').content = state.theme;
+  document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content = state.theme === 'dark' ? 'black' : 'default';
+  artwork.refresh();
+}
+$('appearance').addEventListener('change', () => {
+  state.theme = $('appearance').value;
+  save();
+  applyTheme();
+  syncControls();
+});
+for (const key of ['headerOffset', 'footerOffset']) {
+  $(key).addEventListener('input', () => {
+    state.artwork[state.theme][key] = Number($(key).value);
+    save();
+    syncControls();
+  });
 }
 
 function showDraft() {
@@ -139,12 +187,14 @@ settings.addEventListener('click', event => {
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) settings.close();
   }
 });
-$('resetBtn').addEventListener('click', () => {
-  if (!confirm('Reset all settings and clear this note?')) return;
+$('resetBtn').addEventListener('click', async () => {
+  if (!confirm('Reset all settings, remove custom images and clear this note?')) return;
+  try { await artwork.clear(); } catch (error) { $('imageStatus').textContent = error.message; return; }
   changeSource();
-  state = { ...defaults };
+  state = restoreState(null);
   save();
   showDraft();
+  applyTheme();
   syncControls();
   settings.close();
 });
@@ -177,11 +227,10 @@ footer.addEventListener('selectstart', event => event.preventDefault());
 window.addEventListener('blur', cancelPress);
 
 const observer = new ResizeObserver(layout);
-for (const element of [title, body, viewport]) observer.observe(element);
+for (const element of [title, body, viewport, $('headerImage'), $('footerImage')]) observer.observe(element);
 // Keep a keyboard-free height for browsers that also resize the layout viewport.
 let restingHeight = window.innerHeight;
 let restingWidth = window.innerWidth;
-let keyboardOpen = false;
 function resizeViewport() {
   const visible = window.visualViewport;
   // Pinch zoom is not a keyboard resize.
@@ -213,6 +262,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 showDraft();
+applyTheme();
 syncControls();
 resizeViewport();
 fetchBody();
