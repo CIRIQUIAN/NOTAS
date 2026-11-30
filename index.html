@@ -13,29 +13,13 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.mjs"></script>
 </head>
 <body>
-  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <defs>
-      <symbol id="backIcon" viewBox="0 0 24 24"><path d="m15 3-9 9 9 9"/></symbol>
-      <symbol id="pinIcon" viewBox="0 0 24 24"><path d="M8 3h8v10l3 5H5l3-5V3Zm4 15v5"/></symbol>
-      <symbol id="bellIcon" viewBox="0 0 24 24"><path d="M5 19V10a7 7 0 0 1 14 0v9M3 19h18M10 22h4M12 1v3M12 8v7M9 11h6"/></symbol>
-      <symbol id="archiveIcon" viewBox="0 0 24 24"><path d="m3 6 2-3h14l2 3v15H3V6Zm0 0h18M12 10v7m-4-4 4 4 4-4"/></symbol>
-      <symbol id="addIcon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M12 7v10M7 12h10"/></symbol>
-      <symbol id="paletteIcon" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20c3 0-2-4 0-6 2-2 10 2 10-4A10 10 0 0 0 12 2Z"/><g fill="currentColor" stroke="none"><circle cx="7" cy="8" r="1.2"/><circle cx="12" cy="6" r="1.2"/><circle cx="17" cy="9" r="1.2"/><circle cx="6" cy="13" r="1.2"/></g></symbol>
-      <symbol id="moreIcon" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></g></symbol>
-    </defs>
-  </svg>
   <main id="app" aria-label="Notes">
-    <!-- Fixed artwork recreated from the supplied Android light reference. -->
     <header id="noteHeader" aria-hidden="true">
-      <span class="glass back"><svg><use href="#backIcon"/></svg></span>
-      <span class="glass tools"><svg><use href="#pinIcon"/></svg><svg><use href="#bellIcon"/></svg><svg><use href="#archiveIcon"/></svg></span>
+      <div id="headerFrame" class="artwork-frame"><img id="headerImage" class="artwork-image" src="./assets/iphone-light-header.jpg" alt="" draggable="false"></div>
     </header>
     <div id="noteViewport" aria-label="Scrollable note">
       <div id="noteContent">
@@ -44,10 +28,10 @@
       </div>
     </div>
     <footer id="noteFooter">
-      <span class="decoration" aria-hidden="true"><svg><use href="#addIcon"/></svg></span>
-      <span class="decoration" aria-hidden="true"><svg><use href="#paletteIcon"/></svg></span>
-      <div id="footerTrigger" aria-hidden="true"></div>
-      <button id="acronymBtn" class="icon-button" aria-label="Acronym mode" aria-pressed="false" title="Acronym mode: off"><svg aria-hidden="true"><use href="#moreIcon"/></svg></button>
+      <div id="footerFrame" class="artwork-frame">
+        <img id="footerImage" class="artwork-image" src="./assets/iphone-light-footer.jpg" alt="" draggable="false">
+        <button id="acronymBtn" aria-label="Acronym mode" aria-pressed="false" title="Acronym mode: off"><span class="acronym-indicator" aria-hidden="true"></span></button>
+      </div>
     </footer>
   </main>
   <p id="modeAnnouncement" class="sr-only" role="status"></p>
@@ -63,7 +47,20 @@
       </section>
       <section class="group">
         <label for="appearance">Appearance</label>
-        <select id="appearance"><option value="android-light">Android · Light</option><option value="android-dark" disabled>Android · Dark — coming soon</option><option value="ios-light" disabled>iPhone · Light — coming soon</option><option value="ios-dark" disabled>iPhone · Dark — coming soon</option></select>
+        <select id="appearance"><option value="light">iPhone · Light</option><option value="dark">iPhone · Dark</option></select>
+        <p class="help">Each mode remembers its own images and positions.</p>
+        <div class="artwork-preview" id="artworkPreview" aria-label="Header and footer preview"><img id="headerPreview" alt="Header preview"><img id="footerPreview" alt="Footer preview"></div>
+        <label for="headerOffset">Header position <output id="headerOffsetLabel" for="headerOffset"></output></label>
+        <input type="range" id="headerOffset" min="-80" max="80" step="1">
+        <label for="footerOffset">Footer position <output id="footerOffsetLabel" for="footerOffset"></output></label>
+        <input type="range" id="footerOffset" min="-80" max="80" step="1">
+        <p class="help">Negative values move up; positive values move down. Images stay within reach at the screen edges.</p>
+        <label for="headerUpload">Custom header image</label><input type="file" id="headerUpload" accept="image/jpeg,image/png,image/webp">
+        <button type="button" id="restoreHeader" class="restore-button">Use default header</button>
+        <label for="footerUpload">Custom footer image</label><input type="file" id="footerUpload" accept="image/jpeg,image/png,image/webp">
+        <button type="button" id="restoreFooter" class="restore-button">Use default footer</button>
+        <p id="imageStatus" class="help" role="status"></p>
+        <p class="help">JPG, PNG or WebP, up to 12 MB each. Images are stored only on this device. A blue dot at the bottom right marks acronym mode when custom images are used.</p>
       </section>
       <section class="group">
         <h2>Title</h2>

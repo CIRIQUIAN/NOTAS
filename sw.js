@@ -1,4 +1,4 @@
-const CACHE_NAME = "notas-pwa-v7";
+const CACHE_NAME = "notas-pwa-v8";
 
 const APP_SHELL = [
   "./",
@@ -8,6 +8,13 @@ const APP_SHELL = [
   "./note-core.mjs",
   "./note-poller.mjs",
   "./characters.mjs",
+  "./appearance.mjs",
+  "./image-store.mjs",
+  "./artwork-controller.mjs",
+  "./assets/iphone-light-header.jpg",
+  "./assets/iphone-light-footer.jpg",
+  "./assets/iphone-dark-header.jpg",
+  "./assets/iphone-dark-footer.jpg",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
