@@ -12,7 +12,7 @@ USE
 
 APPEARANCE
 - iPhone Light and iPhone Dark use the owner's original header/footer images as separate image elements. Keep/Android is parked until new artwork is supplied.
-- IMPORTANT: the original image files must be added before this branch is deployed. See assets/README.txt. Never publish placeholder artwork as the owner's screenshots.
+- The four original images from iphone.zip are included unchanged. See assets/README.txt for their original filenames.
 - Settings offers independent vertical positions for the header/footer in each mode, plus a preview. Negative values move up; positive values move down. Positions are bounded to keep the footer gesture and note reachable.
 - Each mode can have its own custom header and footer (JPG/PNG/WebP, up to 12 MB). Images are stored locally in IndexedDB, independently of the note/settings in localStorage. They are not uploaded to the API or GitHub.
 - Use default header/footer restores that slot for the active mode; Reset all removes all custom images and settings.
@@ -41,8 +41,8 @@ FILES
 CHECKS
 Run npm test with Node.js 20 or later. No build is required for the app.
 Run npm ci and npx playwright install chromium for browser tests, then npm run test:browser (or set CHROMIUM_PATH for an existing Chromium binary).
-Browser tests use generated image fixtures and test interactions, storage and simulated keyboard behavior. They do not validate the missing original artwork visually.
-Run npm run check:assets before deployment; it fails until all four original images are supplied.
+Browser tests load the original default artwork and test interactions, storage and simulated keyboard behavior. Generated PNG fixtures are used only for custom-upload tests. Set ARTWORK_SCREENSHOT_DIR to save mobile light/dark screenshots for visual inspection.
+Run npm run check:assets before deployment to verify all four original images are present.
 Tests use mocked API responses, never real user codes.
 Browser visual checks on iPhone/Safari and Android remain necessary for mobile keyboard and native status-bar behavior.
 

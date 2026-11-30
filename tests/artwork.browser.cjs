@@ -1,4 +1,4 @@
-// Browser behavior tests use colored fixtures, never substitutes for the owner's artwork.
+// Load the owner's original artwork; generated PNGs below test custom uploads only.
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -11,12 +11,8 @@ const root = path.resolve(__dirname, '..');
     let incoming = 'perro';
     await context.route('https://notes.test/**', async route => {
       const pathname = new URL(route.request().url()).pathname;
-      if (pathname.startsWith('/assets/iphone-')) {
-        const color = pathname.includes('dark') ? '#000' : '#fff';
-        return route.fulfill({ contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="1178" height="256"><rect width="1178" height="256" fill="${color}"/><text x="20" y="120" fill="#888">TEST ARTWORK</text></svg>` });
-      }
       const filename = path.join(root, pathname === '/' ? 'index.html' : pathname);
-      const mime = { '.html': 'text/html', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+      const mime = { '.html': 'text/html', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
       return route.fulfill({ body: fs.readFileSync(filename), contentType: mime[path.extname(filename)] || 'text/plain' });
     });
     await context.route('https://appmaz.vip/**', route => route.fulfill({ json: { data: incoming } }));
@@ -26,7 +22,15 @@ const root = path.resolve(__dirname, '..');
     await page.goto('https://notes.test/');
     const $ = selector => page.locator(selector);
     const pause = () => page.waitForTimeout(100);
-    const loaded = () => page.waitForFunction(() => ['headerImage', 'footerImage'].every(id => document.getElementById(id).naturalWidth > 0));
+    const loaded = () => page.waitForFunction(() => ['headerImage', 'footerImage'].every(id => {
+      const img = document.getElementById(id);
+      return img.complete && img.naturalWidth > 0 && (img.src.startsWith('blob:') || img.src.includes(`iphone-${document.documentElement.dataset.theme}-`));
+    }));
+    const screenshot = async name => {
+      if (!process.env.ARTWORK_SCREENSHOT_DIR) return;
+      fs.mkdirSync(process.env.ARTWORK_SCREENSHOT_DIR, { recursive: true });
+      await page.screenshot({ path: path.join(process.env.ARTWORK_SCREENSHOT_DIR, `${name}.png`) });
+    };
     const openSettings = async () => {
       const box = await $('#noteFooter').boundingBox();
       await page.mouse.move(box.x + 20, box.y + Math.min(20, box.height / 2));
@@ -38,6 +42,7 @@ const root = path.resolve(__dirname, '..');
     await loaded(); await pause();
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light'); // ignores OS dark
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(255, 255, 255)');
+    await screenshot('iphone-light');
     await openSettings();
     await $('#userCode').fill('ABC');
     await setRange('#headerOffset', 25); await setRange('#footerOffset', -20);
@@ -61,6 +66,17 @@ const root = path.resolve(__dirname, '..');
     assert.ok((await $('#footerFrame').getAttribute('class')).includes('custom-artwork'));
     await $('#headerUpload').setInputFiles(payload);
     await page.waitForFunction(() => document.getElementById('imageStatus').textContent === 'Light header saved.');
+    // Moving a custom footer down must not clip its blue-dot control.
+    await setRange('#footerOffset', 80);
+    await closeSettings(); await pause();
+    const dotTarget = await $('#acronymBtn').boundingBox();
+    const footerBounds = await $('#noteFooter').boundingBox();
+    assert.ok(dotTarget.y >= footerBounds.y && dotTarget.y + dotTarget.height <= footerBounds.y + footerBounds.height, 'Custom acronym control stays inside the visible footer');
+    await $('#acronymBtn').click();
+    await screenshot('custom-footer-lowered');
+    await $('#acronymBtn').click();
+    await openSettings();
+    await setRange('#footerOffset', -20);
     // Invalid images keep the last successfully stored file.
     const src = await $('#footerImage').getAttribute('src');
     await $('#footerUpload').setInputFiles({ name: 'bad.png', mimeType: 'image/png', buffer: Buffer.from('not an image') });
@@ -77,6 +93,7 @@ const root = path.resolve(__dirname, '..');
     await $('#acronymBtn').click();
     assert.equal(await $('.acronym-indicator').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(22, 131, 255)');
     assert.equal(await $('.acronym-indicator').evaluate(el => getComputedStyle(el).width), '10px');
+    await screenshot('custom-acronym');
     await page.waitForTimeout(2100);
     assert.equal(await $('#bodyDisplay').innerText(), 'perros');
     assert.equal(await $('#acronymBtn').getAttribute('aria-pressed'), 'true');
@@ -117,6 +134,7 @@ const root = path.resolve(__dirname, '..');
     await $('#acronymBtn').click();
     assert.notEqual(await $('.acronym-indicator').evaluate(el => getComputedStyle(el).width), '10px');
     assert.equal(await $('.acronym-indicator').evaluate(el => getComputedStyle(el).borderTopWidth), '2px');
+    await screenshot('iphone-light-acronym');
     await $('#acronymBtn').click();
     await openSettings();
     await $('#appearance').selectOption('dark'); await loaded();
@@ -130,6 +148,10 @@ const root = path.resolve(__dirname, '..');
     await openSettings(); await $('#appearance').selectOption('dark'); await loaded(); await pause();
     assert.ok(!(await $('#footerImage').getAttribute('src')).startsWith('blob:'));
     assert.equal(await $('#headerOffset').inputValue(), '0');
+    await closeSettings(); await pause();
+    await screenshot('iphone-dark');
+    await $('#acronymBtn').click();
+    await screenshot('iphone-dark-acronym');
     assert.deepEqual(errors, []);
     console.log('PASS: explicit themes, independent profiles, originals as image elements, PNG uploads, IndexedDB persistence, invalid file recovery, default restoration, custom blue dot, default ring, manual/automatic disarming, excluded characters, clipped scroll, secret hold, simulated keyboard, complete reset.');
   } finally { await browser.close(); }

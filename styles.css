@@ -27,7 +27,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #acronymBtn { position: absolute; left: 87%; top: 63%; width: clamp(44px, 12.5vw, 75px); height: clamp(44px, 12.5vw, 75px); transform: translate(-50%, -50%); border: 0; border-radius: 50%; background: transparent; padding: 0; }
 .acronym-indicator { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
 #acronymBtn[aria-pressed="true"] .acronym-indicator { border: 2px solid #1683ff; background: #1683ff22; }
-.custom-artwork #acronymBtn { left: auto; top: auto; right: 6px; bottom: 4px; width: 44px; height: 44px; transform: none; }
+.custom-artwork #acronymBtn { left: auto; top: auto; right: 6px; bottom: var(--safe-bottom, 0px); width: 44px; height: 44px; transform: none; }
 .custom-artwork .acronym-indicator { inset: auto 8px 8px auto; width: 10px; height: 10px; }
 .custom-artwork #acronymBtn[aria-pressed="true"] .acronym-indicator { background: #1683ff; border: 0; box-shadow: 0 0 0 1px #ffffff80; }
 #noteViewport { position: absolute; left: 0; right: 0; top: 90px; bottom: 90px; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }

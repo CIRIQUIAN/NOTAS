@@ -19,6 +19,16 @@ export function setupArtwork({ getTheme, onLayout }) {
     $(`${slot}Preview`).src = url;
     if (old) URL.revokeObjectURL(old);
   }
+  function setCustomIndicator(custom) {
+    const footer = $('noteFooter');
+    const frame = $('footerFrame');
+    footer.classList.toggle('custom-artwork', custom);
+    frame.classList.toggle('custom-artwork', custom);
+    // Keep the generic dot in the visible footer, independent of image offsets.
+    // The default control stays attached to the compose icon in the artwork.
+    const parent = custom ? footer : frame;
+    if ($('acronymBtn').parentElement !== parent) parent.append($('acronymBtn'));
+  }
   async function refresh() {
     const current = ++revision;
     const theme = getTheme();
@@ -27,13 +37,13 @@ export function setupArtwork({ getTheme, onLayout }) {
       if (current !== revision) return;
       apply('header', header, theme);
       apply('footer', footer, theme);
-      $('footerFrame').classList.toggle('custom-artwork', Boolean(header || footer));
+      setCustomIndicator(Boolean(header || footer));
       onLayout();
     } catch {
       if (current !== revision) return;
       apply('header', null, theme);
       apply('footer', null, theme);
-      $('footerFrame').classList.remove('custom-artwork');
+      setCustomIndicator(false);
       status('Custom image storage is unavailable. Default images are being used.');
       onLayout();
     }

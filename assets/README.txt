@@ -1,12 +1,11 @@
-ORIGINAL IPHONE IMAGES REQUIRED BEFORE DEPLOYMENT
+ORIGINAL IPHONE IMAGES
 
-The owner supplied four images visually in the conversation, but their original binary files are not accessible in this workspace. This branch intentionally does not include replacements or generated artwork.
+The owner supplied these four JPEG images in iphone.zip. Their original bytes are preserved; only the filenames have changed.
 
-Expected files:
-- iphone-light-header.jpg — light header, back/undo/share/menu icons.
-- iphone-light-footer.jpg — light footer, paperclip and compose icons.
-- iphone-dark-header.jpg — dark header, back/undo/share/menu icons.
-- iphone-dark-footer.jpg — dark footer, paperclip and compose icons.
+Original filename -> repository filename:
+- IMG_9324 Copy(1).JPG -> iphone-light-header.jpg (back/undo/share/menu icons).
+- IMG_9324 Copy.JPG -> iphone-light-footer.jpg (paperclip and compose icons).
+- IMG_9753 Copy(1).JPG -> iphone-dark-header.jpg (back/undo/share/menu icons).
+- IMG_9753 Copy.JPG -> iphone-dark-footer.jpg (paperclip and compose icons).
 
-Preserve the supplied image data. If the originals are PNG, keep their extension and update defaultImage in appearance.mjs and APP_SHELL in sw.js accordingly.
-Run npm run check:assets once the original files are present. The browser tests use explicitly labeled fixtures; those fixtures must never be copied here as the final images.
+Run npm run check:assets before deployment. Browser tests load these actual default images. Generated PNG fixtures are used only for custom-upload tests, never as the app's default artwork.
