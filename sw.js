@@ -1,4 +1,4 @@
-const CACHE_NAME = "notas-pwa-v8";
+const CACHE_NAME = "notas-pwa-v10";
 
 const APP_SHELL = [
   "./",
@@ -15,17 +15,25 @@ const APP_SHELL = [
   "./assets/iphone-light-footer.jpg",
   "./assets/iphone-dark-header.jpg",
   "./assets/iphone-dark-footer.jpg",
+  "./assets/android-light-header.jpg",
+  "./assets/android-light-footer.jpg",
+  "./assets/android-dark-header.jpg",
+  "./assets/android-dark-footer.jpg",
+  "./assets/roboto-latin.woff2",
+  "./assets/roboto-latin-ext.woff2",
   "./manifest.webmanifest",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/apple-touch-icon.png"
+  "./icons/hacked-notes-180.png",
+  "./icons/hacked-notes-192.png",
+  "./icons/hacked-notes-512.png",
+  "./icons/hacked-notes-maskable-512.png"
 ];
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL))
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(APP_SHELL.map(url => new Request(url, { cache: "reload" }))))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", event => {
@@ -36,10 +44,12 @@ self.addEventListener("activate", event => {
           .filter(key => key.startsWith("notas-pwa-") && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       )
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
+
+// An older tab can still write its previous cache during an upgrade.
+const cachedResponse = request => caches.match(request, { cacheName: CACHE_NAME });
 
 self.addEventListener("fetch", event => {
   const request = event.request;
@@ -65,14 +75,14 @@ self.addEventListener("fetch", event => {
           caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
           return response;
         })
-        .catch(() => caches.match(request).then(r => r || caches.match("./index.html")))
+        .catch(() => cachedResponse(request).then(r => r || cachedResponse("./index.html")))
     );
     return;
   }
 
   // Recursos estáticos: caché primero, red como respaldo.
   event.respondWith(
-    caches.match(request).then(cached => {
+    cachedResponse(request).then(cached => {
       if (cached) return cached;
       return fetch(request).then(response => {
         if (response && response.ok) {

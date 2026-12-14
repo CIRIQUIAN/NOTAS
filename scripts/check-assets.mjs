@@ -16,4 +16,4 @@ for (const theme of themes) {
   }
 }
 if (missing) process.exitCode = 1;
-else console.log('All four original iPhone images are available.');
+else console.log('All original iPhone and Android images are available.');

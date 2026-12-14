@@ -1,6 +1,6 @@
 import { ranges, restoreState, receiveText } from './note-core.mjs';
 import { NotePoller } from './note-poller.mjs';
-import { artworkBounds } from './appearance.mjs';
+import { appearances, artworkBounds } from './appearance.mjs';
 import { setupArtwork } from './artwork-controller.mjs';
 
 const STORAGE_KEY = 'notes_v4';
@@ -18,6 +18,7 @@ const viewport = $('noteViewport');
 const content = $('noteContent');
 const settings = $('settingsPanel');
 const app = $('app');
+$('appearance').replaceChildren(...Object.entries(appearances).map(([id, { label }]) => new Option(label, id)));
 let keyboardOpen = false;
 let layoutFrame = 0;
 
@@ -42,6 +43,7 @@ function layout() {
       footerHeight: $('footerImage').getBoundingClientRect().height,
       safeTop: parseFloat(style.getPropertyValue('--safe-top')) || 0,
       safeBottom: parseFloat(style.getPropertyValue('--safe-bottom')) || 0,
+      androidFooter: appearances[state.theme].platform === 'android' && !$('footerImage').src.startsWith('blob:'),
       ...profile, keyboardOpen,
     });
     $('headerFrame').style.top = `${bounds.headerTop}px`;
@@ -89,10 +91,15 @@ function syncControls() {
 
 const artwork = setupArtwork({ getTheme: () => state.theme, onLayout: layout });
 function applyTheme() {
-  document.documentElement.dataset.theme = state.theme;
-  document.querySelector('meta[name="theme-color"]').content = state.theme === 'dark' ? '#000000' : '#ffffff';
-  document.querySelector('meta[name="color-scheme"]').content = state.theme;
-  document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content = state.theme === 'dark' ? 'black' : 'default';
+  const { platform, scheme, paper } = appearances[state.theme];
+  const root = document.documentElement;
+  root.dataset.platform = platform;
+  root.dataset.theme = scheme;
+  root.style.setProperty('--paper', paper);
+  document.querySelector('meta[name="theme-color"]').content = paper;
+  document.querySelector('meta[name="color-scheme"]').content = scheme;
+  document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content = scheme === 'dark' ? 'black' : 'default';
+  $('imageStatus').textContent = '';
   artwork.refresh();
 }
 $('appearance').addEventListener('change', () => {

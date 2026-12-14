@@ -1,3 +1,19 @@
+@font-face {
+  font-family: "Notes Roboto";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/roboto-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Notes Roboto";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/roboto-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 /* The selected appearance is independent of the phone's system theme. */
 :root {
   color-scheme: light;
@@ -9,6 +25,8 @@
   color-scheme: dark;
   --paper: #000; --ink: #f5f5f5; --muted: #aaa; --surface: #242424; --line: #444;
 }
+:root[data-platform="android"] { font-family: "Notes Roboto", Roboto, "Noto Sans", Arial, sans-serif; --ink: #202124; }
+:root[data-platform="android"][data-theme="dark"] { --ink: #e3e3e3; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
 body { background: var(--paper); }
@@ -27,9 +45,39 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #acronymBtn { position: absolute; left: 87%; top: 63%; width: clamp(44px, 12.5vw, 75px); height: clamp(44px, 12.5vw, 75px); transform: translate(-50%, -50%); border: 0; border-radius: 50%; background: transparent; padding: 0; }
 .acronym-indicator { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
 #acronymBtn[aria-pressed="true"] .acronym-indicator { border: 2px solid #1683ff; background: #1683ff22; }
-.custom-artwork #acronymBtn { left: auto; top: auto; right: 6px; bottom: var(--safe-bottom, 0px); width: 44px; height: 44px; transform: none; }
+.android-dots { display: none; }
+/* Keep the button relative to the painted image, including in landscape. */
+[data-platform="android"] #footerFrame:not(.custom-artwork) { max-width: min(600px, 25svh * 1080 / 234); }
+[data-platform="android"] .artwork-image:not([src^="blob:"]) { aspect-ratio: auto 1080 / 234; }
+/* The original menu is 96 × 120, centered at (960,154) or (960,150). */
+[data-platform="android"] #footerFrame #acronymBtn {
+  left: calc(100% * 960 / 1080);
+  top: calc(100% * 154 / 234);
+  width: calc(100% * 96 / 1080);
+  height: calc(100% * 120 / 234);
+  border-radius: 999px;
+}
+[data-platform="android"][data-theme="dark"] #footerFrame #acronymBtn { top: calc(100% * 150 / 234); }
+[data-platform="android"] #footerFrame #acronymBtn::before {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(44px, 100%); height: max(44px, 100%);
+}
+[data-platform="android"] #footerFrame .acronym-indicator { display: none; }
+[data-platform="android"] #noteFooter:not(.custom-artwork) #acronymBtn[aria-pressed="true"] .android-dots {
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%;
+  fill: #1683ff; border-radius: inherit; background: #1683ff22; pointer-events: none;
+}
+#noteFooter.custom-artwork > #acronymBtn { left: auto; top: auto; right: 6px; bottom: var(--safe-bottom, 0px); width: 44px; height: 44px; transform: none; }
 .custom-artwork .acronym-indicator { inset: auto 8px 8px auto; width: 10px; height: 10px; }
-.custom-artwork #acronymBtn[aria-pressed="true"] .acronym-indicator { background: #1683ff; border: 0; box-shadow: 0 0 0 1px #ffffff80; }
+.custom-artwork #acronymBtn[aria-pressed="true"] .acronym-indicator,
+#noteFooter.custom-artwork:has(#footerFrame #acronymBtn[aria-pressed="true"])::after { background: #1683ff; border: 0; box-shadow: 0 0 0 1px #ffffff80; }
+#noteFooter.custom-artwork:has(#footerFrame #acronymBtn[aria-pressed="true"])::after {
+  content: ""; position: absolute; right: 14px; bottom: calc(var(--safe-bottom, 0px) + 8px);
+  width: 10px; height: 10px; border-radius: 50%; pointer-events: none;
+}
 #noteViewport { position: absolute; left: 0; right: 0; top: 90px; bottom: 90px; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 #noteViewport::-webkit-scrollbar { display: none; }
 #noteContent { position: relative; min-height: 100%; }
