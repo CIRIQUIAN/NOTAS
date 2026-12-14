@@ -1,5 +1,5 @@
 import { characters } from './characters.mjs';
-import { restoreAppearance, artworkDefaults } from './appearance.mjs';
+import { restoreAppearance } from './appearance.mjs';
 
 // Match a complete received name independently of formatting or diacritics.
 function nameKey(text) {
@@ -41,7 +41,7 @@ export function receiveText(state, incoming) {
 }
 
 export const defaults = Object.freeze({
-  theme: 'light', artwork: artworkDefaults,
+  ...restoreAppearance(null),
   userCode: '', title: '', body: '', lastReceived: null, acronymEnabled: false,
   titleX: 5, titleY: 1, bodyX: 5, bodyY: 12, titleSize: 28, bodySize: 20,
 });

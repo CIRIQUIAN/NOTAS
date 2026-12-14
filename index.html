@@ -8,16 +8,17 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Notes">
-  <title>Notes</title>
+  <meta name="application-name" content="HACKED NOTES">
+  <meta name="apple-mobile-web-app-title" content="HACKED NOTES">
+  <title>HACKED NOTES</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/hacked-notes-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/hacked-notes-192.png">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.mjs"></script>
 </head>
 <body>
-  <main id="app" aria-label="Notes">
+  <main id="app" aria-label="HACKED NOTES">
     <header id="noteHeader" aria-hidden="true">
       <div id="headerFrame" class="artwork-frame"><img id="headerImage" class="artwork-image" src="./assets/iphone-light-header.jpg" alt="" draggable="false"></div>
     </header>
@@ -30,7 +31,12 @@
     <footer id="noteFooter">
       <div id="footerFrame" class="artwork-frame">
         <img id="footerImage" class="artwork-image" src="./assets/iphone-light-footer.jpg" alt="" draggable="false">
-        <button id="acronymBtn" aria-label="Acronym mode" aria-pressed="false" title="Acronym mode: off"><span class="acronym-indicator" aria-hidden="true"></span></button>
+        <button id="acronymBtn" aria-label="Acronym mode" aria-pressed="false" title="Acronym mode: off">
+          <span class="acronym-indicator" aria-hidden="true"></span>
+          <svg class="android-dots" viewBox="0 0 96 120" display="none" aria-hidden="true">
+            <circle cx="48" cy="42" r="7.5"/><circle cx="48" cy="60" r="7.5"/><circle cx="48" cy="78" r="7.5"/>
+          </svg>
+        </button>
       </div>
     </footer>
   </main>

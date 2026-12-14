@@ -1,4 +1,4 @@
-import { defaultImage } from './appearance.mjs';
+import { appearances, defaultImage } from './appearance.mjs';
 import { readImage, writeImage, removeImage, clearImages, validateImage } from './image-store.mjs';
 
 export function setupArtwork({ getTheme, onLayout }) {
@@ -19,14 +19,14 @@ export function setupArtwork({ getTheme, onLayout }) {
     $(`${slot}Preview`).src = url;
     if (old) URL.revokeObjectURL(old);
   }
-  function setCustomIndicator(custom) {
+  function setCustomIndicator(custom, keepMenu = false) {
     const footer = $('noteFooter');
     const frame = $('footerFrame');
     footer.classList.toggle('custom-artwork', custom);
-    frame.classList.toggle('custom-artwork', custom);
+    frame.classList.toggle('custom-artwork', custom && !keepMenu);
     // Keep the generic dot in the visible footer, independent of image offsets.
-    // The default control stays attached to the compose icon in the artwork.
-    const parent = custom ? footer : frame;
+    // The default control follows the compose icon or the three Android dots.
+    const parent = custom && !keepMenu ? footer : frame;
     if ($('acronymBtn').parentElement !== parent) parent.append($('acronymBtn'));
   }
   async function refresh() {
@@ -37,7 +37,8 @@ export function setupArtwork({ getTheme, onLayout }) {
       if (current !== revision) return;
       apply('header', header, theme);
       apply('footer', footer, theme);
-      setCustomIndicator(Boolean(header || footer));
+      // Replacing only the Android header leaves a visible three-dot menu.
+      setCustomIndicator(Boolean(header || footer), appearances[theme].platform === 'android' && !footer);
       onLayout();
     } catch {
       if (current !== revision) return;
@@ -57,7 +58,7 @@ export function setupArtwork({ getTheme, onLayout }) {
       if (file) await writeImage(theme, slot, await validateImage(file));
       else await removeImage(theme, slot);
       await refresh();
-      status(`${theme === 'light' ? 'Light' : 'Dark'} ${slot} ${file ? 'saved' : 'restored'}.`);
+      status(`${appearances[theme].label} ${slot} ${file ? 'saved' : 'restored'}.`);
     } catch (error) {
       status(error.message || 'The image could not be saved. Your previous image has been kept.');
     } finally {
