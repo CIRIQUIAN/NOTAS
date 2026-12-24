@@ -5,7 +5,7 @@ USE
 - To open the Secret Menu, tap the note screen four times in less than one second. The bottom-right acronym button has its own action.
 - Enter your 3-letter Hacked user code. Changes save automatically on this device. Tap Done or × to close the menu.
 - Show Secret Menu Reminder starts on. Without a valid code the reminder stays above the bottom bar. With a valid code it appears for seven seconds at launch, or after closing the menu when you change the code or turn the reminder back on. Switch it off to hide it even without a code.
-- Keep Screen Awake starts on. Tap the screen once after opening the note. The app silently requests a screen wake lock on launch, on interaction and when returning to the foreground. Your phone may still lock, especially in power-saving mode or with a low battery. On iPhone, installed Home Screen web apps need iOS 18.4 or newer for this feature.
+- Tap the screen once after opening the note. The app automatically tries to keep the screen awake on launch, on interaction and when returning to the foreground. Your phone may still lock, especially in power-saving mode or with a low battery. On iPhone, installed Home Screen web apps need iOS 18.4 or newer for this feature.
 - Swipe up or down anywhere in the menu to scroll. Drag a slider horizontally to adjust its value.
 - Tap the title or body to edit. Both scroll in the central area, clipped behind the fixed header and footer.
 - Position and font size remain independently adjustable. The body moves down if a long title would overlap it.

@@ -57,17 +57,20 @@ module.exports = async function checkControls(context, send) {
   assert.equal(await menu.isVisible(), true);
   assert.equal(await $('settingsHeading').innerText(), 'Secret Menu');
   assert.equal(await $('showSecretMenuReminder').isChecked(), true);
-  assert.equal(await $('keepScreenAwake').isChecked(), true);
+  assert.equal(await $('keepScreenAwake').count(), 0);
+  assert.doesNotMatch(await menu.innerText(), /Keep Screen Awake/i);
   assert.deepEqual(await locks(), [2, 0]);
-  await $('keepScreenAwake').tap();
-  assert.deepEqual(await locks(), [2, 1]);
   await $('showSecretMenuReminder').tap();
   await close();
+  // An existing installation may have turned the old switch off.
+  await page.evaluate(() => {
+    localStorage.notes_v4 = JSON.stringify({ ...JSON.parse(localStorage.notes_v4), keepScreenAwake: false });
+  });
   await page.reload();
   assert.equal(await hint.isVisible(), false);
+  assert.deepEqual(await locks(), [1, 0]);
   await taps(4);
-  assert.deepEqual(await locks(), [0, 0]);
-  await $('keepScreenAwake').tap();
+  assert.deepEqual(await locks(), [2, 0]);
   await $('showSecretMenuReminder').tap();
   assert.deepEqual(await locks(), [2, 0]);
   await page.evaluate(() => window.currentLock.release());

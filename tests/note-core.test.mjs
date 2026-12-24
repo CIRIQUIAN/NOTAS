@@ -76,12 +76,12 @@ test('migration preserves supported settings without retaining custom images', (
   assert.deepEqual(restoreState(null), defaults);
 });
 
-test('new switches default on for previous installations and preserve explicit opt-outs', () => {
-  for (const key of ['showSecretMenuReminder', 'keepScreenAwake']) {
-    assert.equal(restoreState({ userCode: 'ABC' })[key], true);
-    assert.equal(restoreState({ [key]: false })[key], false);
-    assert.equal(restoreState({ [key]: null })[key], true);
-  }
+test('preserve the reminder preference and discard the retired wake lock switch', () => {
+  assert.equal(restoreState({ userCode: 'ABC' }).showSecretMenuReminder, true);
+  assert.equal(restoreState({ showSecretMenuReminder: null }).showSecretMenuReminder, true);
+  const saved = restoreState({ showSecretMenuReminder: false, keepScreenAwake: false });
+  assert.equal(saved.showSecretMenuReminder, false);
+  assert.equal(Object.hasOwn(saved, 'keepScreenAwake'), false);
 });
 
 test('API values are normalized before comparison, empty results clear once', () => {

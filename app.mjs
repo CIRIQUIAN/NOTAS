@@ -1,9 +1,9 @@
-import { ranges, restoreState, receiveText, isValidCode } from './note-core.mjs?v=11';
-import { NotePoller } from './note-poller.mjs?v=11';
+import { ranges, restoreState, receiveText, isValidCode } from './note-core.mjs?v=12';
+import { NotePoller } from './note-poller.mjs?v=12';
 import { appearances, artworkBounds } from './appearance.mjs?v=11';
 import { setupArtwork } from './artwork-controller.mjs?v=11';
 import { setupMenuGesture, setupSlider } from './gestures.mjs';
-import { setupScreenAwake } from './screen-awake.mjs';
+import { setupScreenAwake } from './screen-awake.mjs?v=12';
 
 const STORAGE_KEY = 'notes_v4';
 const LEGACY_KEY = 'nota_api_fondo_configurable_v3';
@@ -21,7 +21,6 @@ const content = $('noteContent');
 const settings = $('settingsPanel');
 const app = $('app');
 const reminder = $('secretMenuReminder');
-const setScreenAwake = setupScreenAwake();
 $('appearance').replaceChildren(...Object.entries(appearances).map(([id, { label }]) => new Option(label, id)));
 let keyboardOpen = false;
 let layoutFrame = 0;
@@ -77,7 +76,6 @@ function layout() {
 function syncControls() {
   $('userCode').value = state.userCode;
   $('showSecretMenuReminder').checked = state.showSecretMenuReminder;
-  $('keepScreenAwake').checked = state.keepScreenAwake;
   $('appearance').value = state.theme;
   for (const key of ['headerOffset', 'footerOffset']) {
     $(key).value = state.artwork[state.theme][key];
@@ -218,11 +216,6 @@ $('showSecretMenuReminder').addEventListener('change', event => {
   save();
   updateReminder();
 });
-$('keepScreenAwake').addEventListener('change', event => {
-  state.keepScreenAwake = event.target.checked;
-  save();
-  setScreenAwake(state.keepScreenAwake);
-});
 setupMenuGesture(app, () => {
   document.activeElement?.blur();
   window.getSelection()?.removeAllRanges();
@@ -244,7 +237,6 @@ $('resetBtn').addEventListener('click', async () => {
   changeSource();
   state = restoreState(null);
   updateReminder();
-  setScreenAwake(state.keepScreenAwake);
   save();
   showDraft();
   applyTheme();
@@ -291,7 +283,7 @@ showDraft();
 applyTheme();
 syncControls();
 updateReminder();
-setScreenAwake(state.keepScreenAwake);
+setupScreenAwake();
 resizeViewport();
 fetchBody();
 setInterval(fetchBody, 2000);

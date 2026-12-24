@@ -1,13 +1,12 @@
 // A wake lock is a best-effort request. A refusal must never interrupt the note.
 export function setupScreenAwake() {
-  let enabled = false;
   let suspended = false;
   let lock = null;
   let pending = false;
   let interacted = false;
   let retryTimer;
   let delay = 1000;
-  const wanted = () => enabled && !suspended && !document.hidden;
+  const wanted = () => !suspended && !document.hidden;
 
   function retryLater() {
     if (!wanted()) return;
@@ -74,8 +73,5 @@ export function setupScreenAwake() {
     suspended = false;
     sync();
   });
-  return value => {
-    enabled = value;
-    sync();
-  };
+  request();
 }

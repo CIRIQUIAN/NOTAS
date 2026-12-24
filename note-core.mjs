@@ -45,7 +45,7 @@ export function receiveText(state, incoming) {
 export const defaults = Object.freeze({
   ...restoreAppearance(null),
   userCode: '', title: '', body: '', lastReceived: null, acronymEnabled: false,
-  showSecretMenuReminder: true, keepScreenAwake: true,
+  showSecretMenuReminder: true,
   titleX: 5, titleY: 1, bodyX: 5, bodyY: 12, titleSize: 28, bodySize: 20,
 });
 
@@ -63,9 +63,7 @@ export function restoreState(saved) {
   state.userCode = state.userCode.toUpperCase().slice(0, 3);
   if (typeof saved.lastReceived === 'string') state.lastReceived = saved.lastReceived;
   state.acronymEnabled = saved.acronymEnabled === true;
-  for (const key of ['showSecretMenuReminder', 'keepScreenAwake']) {
-    if (typeof saved[key] === 'boolean') state[key] = saved[key];
-  }
+  state.showSecretMenuReminder = saved.showSecretMenuReminder !== false;
   for (const [key, [min, max]] of Object.entries(ranges)) {
     if (typeof saved[key] === 'number' && Number.isFinite(saved[key])) {
       state[key] = Math.min(max, Math.max(min, saved[key]));
