@@ -80,6 +80,14 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 }
 #noteViewport { position: absolute; left: 0; right: 0; top: 90px; bottom: 90px; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 #noteViewport::-webkit-scrollbar { display: none; }
+#app, #noteViewport { touch-action: manipulation; }
+#secretMenuReminder {
+  position: absolute; left: 0; right: 0; bottom: 90px;
+  padding: 8px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+  color: var(--muted); font-size: 14px; line-height: 1.4; text-align: center;
+  text-wrap: balance; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+}
+#secretMenuReminder span { display: block; margin-top: 3px; font-size: 13px; }
 #noteContent { position: relative; min-height: 100%; }
 .editor { position: absolute; padding: 2px 4px; min-width: 40px; min-height: 1.4em; outline: none; border: 0; background: transparent; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.35; user-select: text; -webkit-user-select: text; color: var(--ink); caret-color: var(--ink); }
 #titleDisplay { font-weight: 700; }
@@ -97,8 +105,27 @@ h2 { font-size: 17px; margin: 0 0 15px; }
 label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 9px; }
 output { float: right; color: var(--muted); font-weight: 400; }
 input[type="text"], select { display: block; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font-size: 16px; }
-input[type="range"] { width: 100%; margin: 0 0 18px; accent-color: #1683ff; }
-input[type="range"]:last-child { margin-bottom: 0; }
+.switch-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 50px; border-top: 1px solid var(--line); margin: 0;
+  font-size: 15px; font-weight: 400; cursor: pointer; touch-action: manipulation;
+}
+.help + .switch-row { margin-top: 16px; }
+.switch-row:last-child { margin-bottom: -12px; }
+.switch-row input {
+  appearance: none; -webkit-appearance: none; flex: none; width: 48px; height: 28px;
+  margin: 0; padding: 3px; border: 0; border-radius: 20px; background: #858589; cursor: pointer;
+}
+[data-theme="dark"] .switch-row input { background: #5b5b60; }
+.switch-row input:checked { background: #0075e8; }
+.switch-row input::before {
+  content: ""; display: block; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px #0003;
+}
+.switch-row input:checked::before { transform: translateX(20px); }
+.slider-track { display: flex; align-items: center; min-height: 32px; touch-action: pan-y pinch-zoom; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.slider-track:not(:last-child) { margin-bottom: 12px; }
+.slider-track input { width: 100%; margin: 0; accent-color: #1683ff; pointer-events: none; }
 input[aria-invalid="true"] { border-color: #b32d22; }
 .buttons { display: flex; gap: 10px; padding-top: 22px; }
 .buttons button { border: 0; border-radius: 12px; min-height: 44px; padding: 12px 20px; font-weight: 600; }
@@ -106,13 +133,11 @@ input[aria-invalid="true"] { border-color: #b32d22; }
 .secondary { background: var(--surface); color: #d14d44; }
 .warning { position: fixed; z-index: 10; top: 0; left: 5%; right: 5%; background: #fff1d5; color: #6c3b00; padding: 10px; font-size: 13px; border-radius: 10px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* Shared by every appearance: a hold on the artwork must never select the note. */
-#noteHeader, #noteHeader *, #noteFooter, #noteFooter * {
+#noteHeader, #noteHeader *, #noteFooter, #noteFooter *, #secretMenuReminder {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-#noteFooter { touch-action: none; }
 /* The editor fits above the keyboard; the footer does not float above it. */
 #app.keyboard-open #noteFooter { display: none; }
 

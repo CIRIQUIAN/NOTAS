@@ -46,7 +46,13 @@ test('invalid persisted positions cannot move the artwork arbitrarily offscreen'
   assert.deepEqual(restored.artwork.dark, { headerOffset: 0, footerOffset: 0 });
 });
 
-test('scrolling boundaries follow shifted artwork and retain the footer gesture target', () => {
+test('extreme vertical offsets still leave space for the reminder and note in landscape', () => {
+  const bounds = artworkBounds({ headerHeight: 80, footerHeight: 80, safeTop: 0, safeBottom: 8,
+    headerOffset: 80, footerOffset: -80, keyboardOpen: false, maxArtworkHeight: 188 });
+  assert.deepEqual(bounds, { headerTop: 10, footerBottom: 18, top: 90, bottom: 98 });
+});
+
+test('scrolling boundaries follow shifted artwork and retain the footer button', () => {
   const values = { headerHeight: 85, footerHeight: 85, safeTop: 20, safeBottom: 10, headerOffset: 15, footerOffset: -20, keyboardOpen: false };
   assert.deepEqual(artworkBounds(values), { headerTop: 35, footerBottom: 30, top: 120, bottom: 115 });
   assert.equal(artworkBounds({ ...values, keyboardOpen: true }).bottom, 0);

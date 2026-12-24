@@ -22,8 +22,15 @@ export function defaultImage(theme, slot) {
   return `./assets/${platform}-${scheme}-${slot}.jpg`;
 }
 
-// Keep a usable note area and footer gesture target even with extreme offsets.
-export function artworkBounds({ headerHeight, footerHeight, safeTop, safeBottom, headerOffset, footerOffset, keyboardOpen, androidFooter = false }) {
+// Shrink only inward offsets if the note and reminder need room in landscape.
+export function artworkBounds({ headerHeight, footerHeight, safeTop, safeBottom, headerOffset, footerOffset, keyboardOpen, androidFooter = false, maxArtworkHeight = Infinity }) {
+  const padding = Math.max(0, headerOffset) + (keyboardOpen ? 0 : Math.max(0, -footerOffset));
+  const available = maxArtworkHeight - safeTop - headerHeight - (keyboardOpen ? 0 : safeBottom + footerHeight);
+  if (padding > 0 && padding > available) {
+    const scale = Math.max(0, available) / padding;
+    if (headerOffset > 0) headerOffset *= scale;
+    if (footerOffset < 0) footerOffset *= scale;
+  }
   const headerTop = safeTop + Math.max(44 - headerHeight, headerOffset);
   // The lowest Android dot ends at y=178 in the 234px footer.
   const visibleFooter = androidFooter ? Math.max(44, footerHeight * 0.8) : 44;
