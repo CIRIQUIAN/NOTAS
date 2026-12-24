@@ -1,4 +1,4 @@
-import { extractText } from './note-core.mjs';
+import { extractText, isValidCode } from './note-core.mjs?v=11';
 
 export class NotePoller {
   constructor({ readCode, onText, fetchImpl = (...args) => globalThis.fetch(...args), onError = console.error }) {
@@ -18,7 +18,7 @@ export class NotePoller {
 
   async poll() {
     const code = this.readCode();
-    if (this.request || !/^[A-Z]{3}$/.test(code)) return;
+    if (this.request || !isValidCode(code)) return;
     const version = this.version;
     const controller = new AbortController();
     this.request = controller;

@@ -1,4 +1,4 @@
-import { appearances, defaultImage } from './appearance.mjs';
+import { appearances, defaultImage } from './appearance.mjs?v=11';
 import { readImage, writeImage, removeImage, clearImages, validateImage } from './image-store.mjs';
 
 export function setupArtwork({ getTheme, onLayout }) {

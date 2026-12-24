@@ -2,8 +2,11 @@ HACKED NOTES — GitHub Pages PWA
 
 USE
 - Add the site to your phone's home screen to install HACKED NOTES. Existing shortcuts may keep their previous name or icon until re-added.
-- Open the secret Settings only by holding the footer for 3 seconds (except the acronym button). Holds suppress selection and the touch callout; note editing still supports text selection.
-- Enter a 3-letter Hacked user code. Changes save automatically on this device; Done only closes Settings.
+- To open the Secret Menu, tap the note screen four times in less than one second. The bottom-right acronym button has its own action.
+- Enter your 3-letter Hacked user code. Changes save automatically on this device. Tap Done or × to close the menu.
+- Show Secret Menu Reminder starts on. Without a valid code the reminder stays above the bottom bar. With a valid code it appears for seven seconds at launch, or after closing the menu when you change the code or turn the reminder back on. Switch it off to hide it even without a code.
+- Keep Screen Awake starts on. Tap the screen once after opening the note. The app silently requests a screen wake lock on launch, on interaction and when returning to the foreground. Your phone may still lock, especially in power-saving mode or with a low battery. On iPhone, installed Home Screen web apps need iOS 18.4 or newer for this feature.
+- Swipe up or down anywhere in the menu to scroll. Drag a slider horizontally to adjust its value.
 - Tap the title or body to edit. Both scroll in the central area, clipped behind the fixed header and footer.
 - Position and font size remain independently adjustable. The body moves down if a long title would overlap it.
 - Tap the three dots at the bottom right on Android or the compose button on iPhone to arm acronym mode. The Android dots turn blue and the iPhone icon gets a blue ring. Custom artwork uses a blue dot at the bottom right. Tap again to cancel. The button switches off automatically after the next different response produces an acronym. Repeated responses preserve the armed state and the edited note.
@@ -14,7 +17,7 @@ USE
 APPEARANCE
 - Under Appearance, choose iPhone or Android in Light or Dark. Each combination remembers its own images and positions. The note, user code and acronym state are shared.
 - The eight original images from iphone.zip and android b y n.zip are included unchanged. See assets/README.txt for their original filenames.
-- Settings offers independent vertical positions for the header/footer in each mode, plus a preview. Negative values move up; positive values move down. Positions are bounded to keep the footer gesture and note reachable.
+- The Secret Menu offers independent vertical positions for the header/footer in each mode, plus a preview. Negative values move up and positive values move down. Positions are bounded to keep the acronym button and note reachable.
 - Each mode can have its own custom header and footer (JPG/PNG/WebP, up to 12 MB). Images are stored locally in IndexedDB, independently of the note/settings in localStorage. They are not uploaded to the API or GitHub.
 - Use default header/footer restores that slot for the active mode; Reset all removes all custom images and settings.
 - Images retain their proportions. On large screens their width is capped at 600px; unusually tall uploads are fitted within 25% of the viewport so the note stays usable.
@@ -34,6 +37,7 @@ ACRONYMS
 FILES
 - index.html / styles.css: English UI, fixed artwork and scrollable editable note.
 - app.mjs: auto-save, editor, controls and layout.
+- gestures.mjs / screen-awake.mjs: four-tap gesture, slider handling and screen wake locks.
 - appearance.mjs / artwork-controller.mjs / image-store.mjs: per-mode geometry, image loading and IndexedDB storage.
 - note-core.mjs / characters.mjs: state, response comparison and acronym conversion.
 - note-poller.mjs: API polling with cancellation and stale-response protection.
@@ -44,7 +48,7 @@ Run npm test with Node.js 20 or later. No build is required for the app.
 Run npm ci and npx playwright install chromium for browser tests, then npm run test:browser (or set CHROMIUM_PATH for an existing Chromium binary).
 Browser tests load the original default artwork and test interactions, storage and simulated keyboard behavior. Generated PNG fixtures are used only for custom-upload tests. Set ARTWORK_SCREENSHOT_DIR to save mobile light/dark screenshots for visual inspection.
 Run npm run check:assets before deployment to verify all eight original images are present.
-Tests use mocked API responses, never real user codes.
+Tests use mocked API responses and wake lock events. The Chromium suite exercises vertical and horizontal touch drags on all sliders. Set WEBKIT_PATH to a Playwright WebKit executable to run the mobile checks in WebKit.
 Browser visual checks on iPhone/Safari and Android remain necessary for mobile keyboard and native status-bar behavior.
 
 DEPLOY

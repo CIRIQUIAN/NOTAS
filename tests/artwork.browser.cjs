@@ -1,13 +1,17 @@
 // Load the owner's original artwork; generated PNGs below test custom uploads only.
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 (async () => {
-  const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
+  const engine = process.env.WEBKIT_PATH ? webkit : chromium;
+  // Use a throwaway profile. Private WebKit contexts reject IndexedDB file uploads.
+  const context = await engine.launchPersistentContext('', {
+    executablePath: process.env.WEBKIT_PATH || process.env.CHROMIUM_PATH,
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block', colorScheme: 'dark',
+  });
   try {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block', colorScheme: 'dark' });
     let incoming = 'perro';
     await context.route('https://notes.test/**', async route => {
       const pathname = new URL(route.request().url()).pathname;
@@ -15,7 +19,11 @@ const root = path.resolve(__dirname, '..');
       const mime = { '.html': 'text/html', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
       return route.fulfill({ body: fs.readFileSync(filename), contentType: mime[path.extname(filename)] || 'text/plain' });
     });
-    await context.route('https://appmaz.vip/**', route => route.fulfill({ json: { data: incoming } }));
+    await context.route('https://appmaz.vip/**', route => route.fulfill({
+      headers: { 'Access-Control-Allow-Origin': 'https://notes.test' }, json: { data: incoming },
+    }));
+    await require('./controls.browser.cjs')(context, text => { incoming = text; });
+    incoming = 'perro';
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -34,8 +42,7 @@ const root = path.resolve(__dirname, '..');
     };
     const openSettings = async () => {
       const box = await $('#noteFooter').boundingBox();
-      await page.mouse.move(box.x + 20, box.y + Math.min(20, box.height / 2));
-      await page.mouse.down(); await page.waitForTimeout(3100); await page.mouse.up();
+      for (let i = 0; i < 4; i++) await page.touchscreen.tap(box.x + 20, box.y + Math.min(20, box.height / 2));
       assert.equal(await $('#settingsPanel').evaluate(el => el.open), true);
     };
     const setRange = (id, value) => $(id).evaluate((el, value) => { el.value = value; el.dispatchEvent(new Event('input', { bubbles: true })); }, value);
@@ -119,7 +126,8 @@ const root = path.resolve(__dirname, '..');
     const header = await $('#noteHeader').boundingBox(); const footer = await $('#noteFooter').boundingBox();
     const note = await $('#noteViewport').boundingBox();
     assert.equal(Math.round(note.y), Math.round(header.y + header.height));
-    assert.equal(Math.round(note.y + note.height), Math.round(footer.y));
+    const reminder = await $('#secretMenuReminder').boundingBox();
+    assert.equal(Math.round(note.y + note.height), Math.round(reminder?.y ?? footer.y));
     await $('#bodyDisplay').fill(Array(60).fill('Editable note').join('\n'));
     await $('#noteViewport').evaluate(el => el.scrollTop = 300);
     await pause();
@@ -221,9 +229,11 @@ const root = path.resolve(__dirname, '..');
     assert.equal(await $('.android-dots').isVisible(), false);
     await $('#acronymBtn').click();
     await openSettings();
-    await $('#appearance').selectOption('light'); await pause();
+    await $('#appearance').selectOption('light');
+    await page.waitForFunction(() => document.getElementById('footerImage').src.endsWith('iphone-light-footer.jpg'));
     assert.match(await $('#footerImage').getAttribute('src'), /iphone-light-footer\.jpg$/);
-    await $('#appearance').selectOption('android-light'); await pause();
+    await $('#appearance').selectOption('android-light');
+    await page.waitForFunction(() => document.getElementById('footerImage').src.startsWith('blob:'));
     assert.match(await $('#footerImage').getAttribute('src'), /^blob:/);
     await $('#restoreFooter').click();
     await page.waitForFunction(() => document.getElementById('footerImage').src.endsWith('android-light-footer.jpg'));
@@ -237,6 +247,6 @@ const root = path.resolve(__dirname, '..');
     await screenshot('android-custom-header');
     await tapDot(154, false);
     assert.deepEqual(errors, []);
-    console.log('PASS: iPhone and Android light/dark artwork, Roboto, three-dot touch targets, independent profiles, PNG uploads, IndexedDB persistence, invalid file recovery, restoration, custom blue dot, compose ring, one-shot acronyms, excluded names, clipped scroll, secret hold, simulated keyboard and reset.');
-  } finally { await browser.close(); }
+    console.log('PASS: iPhone and Android light/dark artwork, Roboto, three-dot touch targets, independent profiles, PNG uploads, IndexedDB persistence, invalid file recovery, restoration, custom blue dot, compose ring, one-shot acronyms, excluded names, clipped scroll, four taps, simulated keyboard and reset.');
+  } finally { await context.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -1,7 +1,9 @@
-import { ranges, restoreState, receiveText } from './note-core.mjs';
-import { NotePoller } from './note-poller.mjs';
-import { appearances, artworkBounds } from './appearance.mjs';
-import { setupArtwork } from './artwork-controller.mjs';
+import { ranges, restoreState, receiveText, isValidCode } from './note-core.mjs?v=11';
+import { NotePoller } from './note-poller.mjs?v=11';
+import { appearances, artworkBounds } from './appearance.mjs?v=11';
+import { setupArtwork } from './artwork-controller.mjs?v=11';
+import { setupMenuGesture, setupSlider } from './gestures.mjs';
+import { setupScreenAwake } from './screen-awake.mjs';
 
 const STORAGE_KEY = 'notes_v4';
 const LEGACY_KEY = 'nota_api_fondo_configurable_v3';
@@ -18,6 +20,8 @@ const viewport = $('noteViewport');
 const content = $('noteContent');
 const settings = $('settingsPanel');
 const app = $('app');
+const reminder = $('secretMenuReminder');
+const setScreenAwake = setupScreenAwake();
 $('appearance').replaceChildren(...Object.entries(appearances).map(([id, { label }]) => new Option(label, id)));
 let keyboardOpen = false;
 let layoutFrame = 0;
@@ -38,7 +42,9 @@ function layout() {
   layoutFrame = requestAnimationFrame(() => {
     const style = getComputedStyle(app);
     const profile = state.artwork[state.theme];
+    const reminderHeight = reminder.getBoundingClientRect().height;
     const bounds = artworkBounds({
+      maxArtworkHeight: app.clientHeight - reminderHeight - 72,
       headerHeight: $('headerImage').getBoundingClientRect().height,
       footerHeight: $('footerImage').getBoundingClientRect().height,
       safeTop: parseFloat(style.getPropertyValue('--safe-top')) || 0,
@@ -50,9 +56,11 @@ function layout() {
     $('footerFrame').style.bottom = `${bounds.footerBottom}px`;
     $('noteHeader').style.height = `${bounds.top}px`;
     $('noteFooter').style.height = `${bounds.bottom}px`;
+    reminder.style.bottom = `${bounds.bottom}px`;
     viewport.style.top = `${bounds.top}px`;
-    viewport.style.bottom = `${bounds.bottom}px`;
-    const height = viewport.clientHeight;
+    viewport.style.bottom = `${bounds.bottom + reminderHeight}px`;
+    // Keep saved vertical positions stable when the reminder disappears.
+    const height = Math.max(0, app.clientHeight - bounds.top - bounds.bottom);
     for (const [element, prefix] of [[title, 'title'], [body, 'body']]) {
       element.style.left = `${state[`${prefix}X`]}%`;
       element.style.width = `${95 - state[`${prefix}X`]}%`;
@@ -62,12 +70,14 @@ function layout() {
     const bodyTop = Math.max(height * state.bodyY / 100, titleTop + title.offsetHeight + 14);
     title.style.top = `${titleTop}px`;
     body.style.top = `${bodyTop}px`;
-    content.style.height = `${Math.max(height, bodyTop + body.offsetHeight + 28)}px`;
+    content.style.height = `${Math.max(viewport.clientHeight, bodyTop + body.offsetHeight + 28)}px`;
   });
 }
 
 function syncControls() {
   $('userCode').value = state.userCode;
+  $('showSecretMenuReminder').checked = state.showSecretMenuReminder;
+  $('keepScreenAwake').checked = state.keepScreenAwake;
   $('appearance').value = state.theme;
   for (const key of ['headerOffset', 'footerOffset']) {
     $(key).value = state.artwork[state.theme][key];
@@ -79,7 +89,7 @@ function syncControls() {
     $(key).value = state[key];
     $(`${key}Label`).value = `${state[key]}${key.endsWith('Size') ? ' px' : '%'}`;
   }
-  const invalid = state.userCode !== '' && !/^[A-Z]{3}$/.test(state.userCode);
+  const invalid = state.userCode !== '' && !isValidCode(state.userCode);
   $('userCode').setAttribute('aria-invalid', String(invalid));
   $('codeHelp').textContent = invalid
     ? 'The code must contain exactly 3 letters (A–Z).'
@@ -171,6 +181,7 @@ $('userCode').addEventListener('input', () => {
   if (nextCode !== state.userCode) {
     state.userCode = nextCode;
     changeSource();
+    updateReminder();
     save();
     fetchBody();
   }
@@ -183,9 +194,42 @@ $('acronymBtn').addEventListener('click', () => {
   $('modeAnnouncement').textContent = `Acronym mode ${state.acronymEnabled ? 'on' : 'off'}. Applies to the next different text received.`;
 });
 
-function openSettings() {
-  if (!settings.open) settings.showModal();
+// Only a fresh launch, a code change or enabling the reminder starts its timer.
+let reminderTimer;
+let startOnClose = false;
+function updateReminder() {
+  clearTimeout(reminderTimer);
+  reminder.hidden = !state.showSecretMenuReminder;
+  const timed = !reminder.hidden && isValidCode(state.userCode);
+  startOnClose = timed && settings.open;
+  if (timed && !settings.open) {
+    reminderTimer = setTimeout(() => {
+      reminder.hidden = true;
+      layout();
+    }, 7000);
+  }
+  layout();
 }
+settings.addEventListener('close', () => {
+  if (startOnClose) updateReminder();
+});
+$('showSecretMenuReminder').addEventListener('change', event => {
+  state.showSecretMenuReminder = event.target.checked;
+  save();
+  updateReminder();
+});
+$('keepScreenAwake').addEventListener('change', event => {
+  state.keepScreenAwake = event.target.checked;
+  save();
+  setScreenAwake(state.keepScreenAwake);
+});
+setupMenuGesture(app, () => {
+  document.activeElement?.blur();
+  window.getSelection()?.removeAllRanges();
+  settings.scrollTop = 0;
+  settings.showModal();
+});
+settings.querySelectorAll('input[type="range"]').forEach(setupSlider);
 $('closeBtn').addEventListener('click', () => settings.close());
 $('doneBtn').addEventListener('click', () => settings.close());
 settings.addEventListener('click', event => {
@@ -199,6 +243,8 @@ $('resetBtn').addEventListener('click', async () => {
   try { await artwork.clear(); } catch (error) { $('imageStatus').textContent = error.message; return; }
   changeSource();
   state = restoreState(null);
+  updateReminder();
+  setScreenAwake(state.keepScreenAwake);
   save();
   showDraft();
   applyTheme();
@@ -206,35 +252,8 @@ $('resetBtn').addEventListener('click', async () => {
   settings.close();
 });
 
-let pressTimer;
-let pressStart;
-const cancelPress = () => {
-  clearTimeout(pressTimer);
-  pressStart = null;
-};
-const footer = $('noteFooter');
-footer.addEventListener('pointerdown', event => {
-  if (event.target.closest('#acronymBtn') || event.button !== 0 || !event.isPrimary) return;
-  event.preventDefault();
-  cancelPress();
-  window.getSelection()?.removeAllRanges();
-  footer.setPointerCapture(event.pointerId);
-  pressStart = { x: event.clientX, y: event.clientY };
-  pressTimer = setTimeout(() => {
-    cancelPress();
-    openSettings();
-  }, 3000);
-});
-footer.addEventListener('pointermove', event => {
-  if (pressStart && (Math.abs(event.clientX - pressStart.x) > 12 || Math.abs(event.clientY - pressStart.y) > 12)) cancelPress();
-});
-for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) footer.addEventListener(event, cancelPress);
-footer.addEventListener('contextmenu', event => event.preventDefault());
-footer.addEventListener('selectstart', event => event.preventDefault());
-window.addEventListener('blur', cancelPress);
-
 const observer = new ResizeObserver(layout);
-for (const element of [title, body, viewport, $('headerImage'), $('footerImage')]) observer.observe(element);
+for (const element of [title, body, viewport, reminder, $('headerImage'), $('footerImage')]) observer.observe(element);
 // Keep a keyboard-free height for browsers that also resize the layout viewport.
 let restingHeight = window.innerHeight;
 let restingWidth = window.innerWidth;
@@ -271,6 +290,8 @@ document.addEventListener('visibilitychange', () => {
 showDraft();
 applyTheme();
 syncControls();
+updateReminder();
+setScreenAwake(state.keepScreenAwake);
 resizeViewport();
 fetchBody();
 setInterval(fetchBody, 2000);

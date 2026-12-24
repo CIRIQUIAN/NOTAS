@@ -76,6 +76,14 @@ test('migration preserves supported settings without retaining custom images', (
   assert.deepEqual(restoreState(null), defaults);
 });
 
+test('new switches default on for previous installations and preserve explicit opt-outs', () => {
+  for (const key of ['showSecretMenuReminder', 'keepScreenAwake']) {
+    assert.equal(restoreState({ userCode: 'ABC' })[key], true);
+    assert.equal(restoreState({ [key]: false })[key], false);
+    assert.equal(restoreState({ [key]: null })[key], true);
+  }
+});
+
 test('API values are normalized before comparison, empty results clear once', () => {
   assert.equal(extractText({ data: 'perro' }), 'perro');
   assert.equal(extractText('perro'), 'perro');

@@ -14,8 +14,8 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/hacked-notes-180.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/hacked-notes-192.png">
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.mjs"></script>
+  <link rel="stylesheet" href="./styles.css?v=11">
+  <script type="module" src="./app.mjs?v=11"></script>
 </head>
 <body>
   <main id="app" aria-label="HACKED NOTES">
@@ -28,6 +28,10 @@
         <div id="bodyDisplay" class="editor" contenteditable="plaintext-only" role="textbox" aria-label="Note body" aria-multiline="true" spellcheck="false"></div>
       </div>
     </div>
+    <aside id="secretMenuReminder" hidden>
+      To open the Secret Menu, tap the screen four times in less than one second.
+      <span>You can hide this reminder in the Secret Menu.</span>
+    </aside>
     <footer id="noteFooter">
       <div id="footerFrame" class="artwork-frame">
         <img id="footerImage" class="artwork-image" src="./assets/iphone-light-footer.jpg" alt="" draggable="false">
@@ -44,12 +48,14 @@
   <p id="storageWarning" class="warning" role="alert" hidden>Changes cannot be saved on this device. Free up browser storage and try again.</p>
   <dialog id="settingsPanel" aria-labelledby="settingsHeading">
     <div id="settingsBox">
-      <div class="settings-heading"><h1 id="settingsHeading">Settings</h1><button id="closeBtn" class="close-button" aria-label="Close settings">×</button></div>
+      <div class="settings-heading"><h1 id="settingsHeading">Secret Menu</h1><button id="closeBtn" class="close-button" aria-label="Close Secret Menu">×</button></div>
       <p class="help">Changes are saved automatically on this device.</p>
       <section class="group">
         <label for="userCode">Hacked user code</label>
         <input type="text" id="userCode" maxlength="3" placeholder="ABC" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="codeHelp">
         <p id="codeHelp" class="help">Enter your 3-letter code. Leave empty to disconnect.</p>
+        <label class="switch-row">Show Secret Menu Reminder<input type="checkbox" role="switch" id="showSecretMenuReminder"></label>
+        <label class="switch-row">Keep Screen Awake<input type="checkbox" role="switch" id="keepScreenAwake"></label>
       </section>
       <section class="group">
         <label for="appearance">Appearance</label>
