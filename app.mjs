@@ -36,15 +36,57 @@ function save() {
   }
 }
 
+// Measure once per image, including custom headers. Ignore faint JPEG noise
+// on the paper and bound the canvas size even for large uploads.
+function headerMargin(image, paper) {
+  const scale = Math.min(1, 1200 / Math.max(image.naturalWidth, image.naturalHeight));
+  const canvas = document.createElement('canvas');
+  const width = canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  const height = canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return 0;
+  ctx.fillStyle = paper;
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(image, 0, 0, width, height);
+  const pixels = ctx.getImageData(0, 0, width, height).data;
+  const background = parseInt(paper.slice(1, 3), 16); // All paper colours are grayscale.
+  for (let i = pixels.length - 4; i >= 0; i -= 4) {
+    if (Math.abs(pixels[i] - background) > 12 ||
+        Math.abs(pixels[i + 1] - background) > 12 ||
+        Math.abs(pixels[i + 2] - background) > 12) {
+      return (height - 1 - Math.floor(i / (4 * width))) / height;
+    }
+  }
+  return 1;
+}
+
+const headerImage = $('headerImage');
+let marginFraction = 0;
+function measureHeader() {
+  marginFraction = 0;
+  if (headerImage.naturalWidth) {
+    try {
+      marginFraction = headerMargin(headerImage, appearances[state.theme].paper);
+    } catch {
+      // Keep the full image if the browser blocks pixel access.
+    }
+  }
+  layout();
+}
+headerImage.addEventListener('load', measureHeader);
+headerImage.addEventListener('error', measureHeader);
+if (headerImage.complete) measureHeader();
+
 function layout() {
   cancelAnimationFrame(layoutFrame);
   layoutFrame = requestAnimationFrame(() => {
     const style = getComputedStyle(app);
     const profile = state.artwork[state.theme];
     const reminderHeight = reminder.getBoundingClientRect().height;
+    const headerHeight = headerImage.getBoundingClientRect().height;
     const bounds = artworkBounds({
       maxArtworkHeight: app.clientHeight - reminderHeight - 72,
-      headerHeight: $('headerImage').getBoundingClientRect().height,
+      headerHeight,
       footerHeight: $('footerImage').getBoundingClientRect().height,
       safeTop: parseFloat(style.getPropertyValue('--safe-top')) || 0,
       safeBottom: parseFloat(style.getPropertyValue('--safe-bottom')) || 0,
@@ -53,10 +95,12 @@ function layout() {
     });
     $('headerFrame').style.top = `${bounds.headerTop}px`;
     $('footerFrame').style.bottom = `${bounds.footerBottom}px`;
-    $('noteHeader').style.height = `${bounds.top}px`;
+    const top = Math.max(44, bounds.top - headerHeight * marginFraction);
+    const extra = bounds.top - top;
+    $('noteHeader').style.height = `${top}px`;
     $('noteFooter').style.height = `${bounds.bottom}px`;
     reminder.style.bottom = `${bounds.bottom}px`;
-    viewport.style.top = `${bounds.top}px`;
+    viewport.style.top = `${top}px`;
     viewport.style.bottom = `${bounds.bottom + reminderHeight}px`;
     // Keep saved vertical positions stable when the reminder disappears.
     const height = Math.max(0, app.clientHeight - bounds.top - bounds.bottom);
@@ -65,8 +109,10 @@ function layout() {
       element.style.width = `${95 - state[`${prefix}X`]}%`;
       element.style.fontSize = `${state[`${prefix}Size`]}px`;
     }
-    const titleTop = height * state.titleY / 100;
-    const bodyTop = Math.max(height * state.bodyY / 100, titleTop + title.offsetHeight + 14);
+    // Blend in the newly available space over the first 10% of travel.
+    // Keep higher positions and the independent body slider anchored as before.
+    const titleTop = height * state.titleY / 100 + extra * Math.min(1, state.titleY / 10);
+    const bodyTop = Math.max(extra + height * state.bodyY / 100, titleTop + title.offsetHeight + 14);
     title.style.top = `${titleTop}px`;
     body.style.top = `${bodyTop}px`;
     content.style.height = `${Math.max(viewport.clientHeight, bodyTop + body.offsetHeight + 28)}px`;

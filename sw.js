@@ -1,12 +1,12 @@
-const CACHE_NAME = "notas-pwa-v12";
+const CACHE_NAME = "notas-pwa-v13";
 
 // Version changed URLs so an older cache-first worker can serve the new HTML
 // without supplying stale styles or scripts during the first online launch.
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=11",
-  "./app.mjs?v=12",
+  "./styles.css?v=13",
+  "./app.mjs?v=13",
   "./note-core.mjs?v=12",
   "./note-poller.mjs?v=12",
   "./gestures.mjs",

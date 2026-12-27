@@ -51,6 +51,16 @@ const root = path.resolve(__dirname, '..');
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light'); // ignores OS dark
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(255, 255, 255)');
     await screenshot('iphone-light');
+    const bodyStart = (await $('#bodyDisplay').boundingBox()).y;
+    await setRange('#titleY', 0); await pause();
+    const first = (await $('#titleDisplay').boundingBox()).y;
+    const imageHeight = (await $('#headerImage').boundingBox()).height;
+    // The iPhone buttons end around row 145 of 256.
+    assert.ok(Math.abs(first - imageHeight * 145 / 256) < 2);
+    assert.equal((await $('#bodyDisplay').boundingBox()).y, bodyStart);
+    await screenshot('title-zero');
+    await setRange('#titleY', 1); await pause();
+    assert.ok((await $('#titleDisplay').boundingBox()).y > first);
     await openSettings();
     await $('#userCode').fill('ABC');
     await setRange('#headerOffset', 25); await setRange('#footerOffset', -20);

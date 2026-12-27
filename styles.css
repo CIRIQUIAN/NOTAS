@@ -90,7 +90,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #secretMenuReminder span { display: block; margin-top: 3px; font-size: 13px; }
 #noteContent { position: relative; min-height: 100%; }
 .editor { position: absolute; padding: 2px 4px; min-width: 40px; min-height: 1.4em; outline: none; border: 0; background: transparent; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.35; user-select: text; -webkit-user-select: text; color: var(--ink); caret-color: var(--ink); }
-#titleDisplay { font-weight: 700; }
+#titleDisplay { font-weight: 700; padding-top: 0; line-height: 1.1; }
 #titleDisplay:empty::before { content: attr(data-placeholder); color: var(--muted); pointer-events: none; }
 #bodyDisplay { min-height: 130px; }
 #settingsPanel { width: min(92vw, 500px); max-height: min(90dvh, 800px); padding: 0; border: none; border-radius: 22px; color: var(--ink); background: var(--paper); box-shadow: 0 20px 60px #0003; overscroll-behavior: contain; }
