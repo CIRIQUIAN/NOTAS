@@ -1,8 +1,8 @@
-import { ranges, restoreState, receiveText, isValidCode } from './note-core.mjs?v=12';
-import { NotePoller } from './note-poller.mjs?v=12';
+import { ranges, restoreState, receiveText, isValidCode } from './note-core.mjs?v=15';
+import { NotePoller } from './note-poller.mjs?v=15';
 import { appearances, artworkBounds } from './appearance.mjs?v=11';
 import { setupArtwork } from './artwork-controller.mjs?v=11';
-import { setupMenuGesture, setupSlider } from './gestures.mjs?v=14';
+import { setupMenuGesture, setupSlider } from './gestures.mjs?v=15';
 import { setupScreenAwake } from './screen-awake.mjs?v=12';
 
 const STORAGE_KEY = 'notes_v4';
@@ -109,10 +109,15 @@ function layout() {
       element.style.width = `${95 - state[`${prefix}X`]}%`;
       element.style.fontSize = `${state[`${prefix}Size`]}px`;
     }
-    // Blend in the newly available space over the first 10% of travel.
-    // Keep higher positions and the independent body slider anchored as before.
-    const titleTop = height * state.titleY / 100 + extra * Math.min(1, state.titleY / 10);
-    const bodyTop = Math.max(extra + height * state.bodyY / 100, titleTop + title.offsetHeight + 14);
+    // Reserve room below the title so the body can start by mid-screen.
+    // A very tall title takes precedence over that limit to avoid overlapping text.
+    const midpoint = Math.max(0, app.clientHeight / 2 - top);
+    const titleSpace = title.offsetHeight + 14;
+    const titleLimit = Math.max(0, midpoint - titleSpace);
+    const titleTop = titleLimit * state.titleY / ranges.titleY[1];
+    const bodyLimit = Math.min(midpoint, extra + height / 2);
+    const bodyTarget = extra + Math.max(0, bodyLimit - extra) * state.bodyY / ranges.bodyY[1];
+    const bodyTop = Math.max(Math.min(bodyTarget, midpoint), titleTop + titleSpace);
     title.style.top = `${titleTop}px`;
     body.style.top = `${bodyTop}px`;
     content.style.height = `${Math.max(viewport.clientHeight, bodyTop + body.offsetHeight + 28)}px`;

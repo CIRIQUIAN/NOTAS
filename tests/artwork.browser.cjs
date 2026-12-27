@@ -59,6 +59,18 @@ const root = path.resolve(__dirname, '..');
     assert.ok(Math.abs(first - imageHeight * 145 / 256) < 2);
     assert.equal((await $('#bodyDisplay').boundingBox()).y, bodyStart);
     await screenshot('title-zero');
+    for (const id of ['titleY', 'bodyY']) {
+      const slider = await $('#' + id).evaluate(el => [el.max, el.step]);
+      assert.deepEqual(slider, ['50', '0.2']);
+    }
+    await setRange('#titleY', 50); await setRange('#bodyY', 50); await pause();
+    const lowestTitle = await $('#titleDisplay').boundingBox();
+    const lowestBody = await $('#bodyDisplay').boundingBox();
+    assert.ok(lowestBody.y <= page.viewportSize().height / 2 + 0.1);
+    assert.ok(lowestTitle.y + lowestTitle.height < lowestBody.y);
+    await setRange('#titleY', 0.2); await setRange('#bodyY', 12); await pause();
+    assert.ok((await $('#titleDisplay').boundingBox()).y - first < 2);
+    assert.equal(await $('#titleYLabel').innerText(), '0.2%');
     await setRange('#titleY', 1); await pause();
     assert.ok((await $('#titleDisplay').boundingBox()).y > first);
     await openSettings();

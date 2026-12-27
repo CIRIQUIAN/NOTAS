@@ -1,4 +1,4 @@
-import { extractText, isValidCode } from './note-core.mjs?v=12';
+import { extractText, isValidCode } from './note-core.mjs?v=15';
 
 export class NotePoller {
   constructor({ readCode, onText, fetchImpl = (...args) => globalThis.fetch(...args), onError = console.error }) {

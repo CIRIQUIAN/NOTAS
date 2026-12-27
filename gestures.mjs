@@ -74,7 +74,10 @@ export function setupSlider(input) {
     }
     const previous = input.value;
     const travel = Math.max(1, input.clientWidth - 16);
-    input.valueAsNumber = Math.round(drag.value + dx * (input.max - input.min) / travel);
+    // Start fine adjustments at the gesture threshold, without an initial jump.
+    // The range element snaps to its own step, including fractional percentages.
+    const delta = Number(input.step) < 1 ? Math.sign(dx) * Math.max(0, Math.abs(dx) - 8) : dx;
+    input.valueAsNumber = drag.value + delta * (input.max - input.min) / travel;
     if (input.value !== previous) input.dispatchEvent(new Event('input', { bubbles: true }));
   });
   function finish(event) {

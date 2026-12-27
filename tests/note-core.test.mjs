@@ -165,3 +165,12 @@ test('excluding a name preserves one-shot mode and API repetition rules', () => 
   receiveText(state, 'Marie Curie');
   assert.equal(state.body, 'Marie Curie');
 });
+
+test('vertical positions retain fine adjustments and clamp legacy values', () => {
+  const saved = restoreState({ titleY: 2.4, bodyY: 18.6 });
+  assert.equal(saved.titleY, 2.4);
+  assert.equal(saved.bodyY, 18.6);
+  const old = restoreState({ titleY: 75, bodyY: 95 });
+  assert.equal(old.titleY, 50);
+  assert.equal(old.bodyY, 50);
+});

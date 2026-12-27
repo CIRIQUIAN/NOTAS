@@ -50,7 +50,7 @@ export const defaults = Object.freeze({
 });
 
 export const ranges = Object.freeze({
-  titleX: [0, 80], titleY: [0, 95], bodyX: [0, 80], bodyY: [0, 95],
+  titleX: [0, 80], titleY: [0, 50], bodyX: [0, 80], bodyY: [0, 50],
   titleSize: [18, 52], bodySize: [14, 36],
 });
 
