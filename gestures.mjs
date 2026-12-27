@@ -69,6 +69,7 @@ export function setupSlider(input) {
         return;
       }
       drag.horizontal = true;
+      track.classList.add('adjusting');
       if (event.pointerType === 'mouse') input.focus({ preventScroll: true });
     }
     const previous = input.value;
@@ -76,9 +77,16 @@ export function setupSlider(input) {
     input.valueAsNumber = Math.round(drag.value + dx * (input.max - input.min) / travel);
     if (input.value !== previous) input.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  track.addEventListener('lostpointercapture', event => {
-    if (drag?.id !== event.pointerId) return;
-    if (drag.value !== input.valueAsNumber) input.dispatchEvent(new Event('change', { bubbles: true }));
+  function finish(event) {
+    if (!drag || (event.pointerId != null && drag.id !== event.pointerId)) return;
+    const changed = drag.value !== input.valueAsNumber;
     drag = null;
-  });
+    track.classList.remove('adjusting');
+    if (changed) input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    track.addEventListener(type, finish);
+  }
+  input.closest('dialog')?.addEventListener('close', finish);
+  window.addEventListener('blur', finish);
 }

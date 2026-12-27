@@ -95,6 +95,28 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #bodyDisplay { min-height: 130px; }
 #settingsPanel { width: min(92vw, 500px); max-height: min(90dvh, 800px); padding: 0; border: none; border-radius: 22px; color: var(--ink); background: var(--paper); box-shadow: 0 20px 60px #0003; overscroll-behavior: contain; }
 #settingsPanel::backdrop { background: #0006; }
+/* Keep the modal in place while the note shows through the inactive controls. */
+#settingsPanel:has(.adjusting) {
+  background-color: color-mix(in srgb, var(--paper) 27%, transparent);
+  outline: 2px solid #1683ff80;
+}
+#settingsPanel:has(.adjusting)::backdrop { background-color: transparent; }
+#settingsBox:has(.adjusting) > :not(.group),
+#settingsBox:has(.adjusting) > .group > :not(.adjusting, label:has(+ .adjusting)) {
+  opacity: .2;
+}
+.slider-track.adjusting, label:has(+ .slider-track.adjusting) {
+  position: relative;
+  background: var(--paper);
+  box-shadow: 0 0 0 6px var(--paper);
+  border-radius: 5px;
+}
+.slider-track.adjusting { cursor: ew-resize; }
+label:has(+ .adjusting) output { color: var(--ink); font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) {
+  #settingsPanel, #settingsPanel::backdrop { transition: background-color 140ms ease; }
+  #settingsBox > :not(.group), #settingsBox > .group > * { transition: opacity 140ms ease; }
+}
 #settingsBox { padding: 22px; }
 .settings-heading { display: flex; align-items: center; justify-content: space-between; }
 h1 { font-size: 24px; margin: 0; letter-spacing: -.5px; }

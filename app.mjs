@@ -2,7 +2,7 @@ import { ranges, restoreState, receiveText, isValidCode } from './note-core.mjs?
 import { NotePoller } from './note-poller.mjs?v=12';
 import { appearances, artworkBounds } from './appearance.mjs?v=11';
 import { setupArtwork } from './artwork-controller.mjs?v=11';
-import { setupMenuGesture, setupSlider } from './gestures.mjs';
+import { setupMenuGesture, setupSlider } from './gestures.mjs?v=14';
 import { setupScreenAwake } from './screen-awake.mjs?v=12';
 
 const STORAGE_KEY = 'notes_v4';

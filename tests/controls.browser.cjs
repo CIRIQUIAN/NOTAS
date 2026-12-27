@@ -164,7 +164,17 @@ async function checkSliders(page) {
       await touch('touchStart', 0);
       for (let step = 1; step <= 5; step++) await touch('touchMove', step / 5);
       await page.waitForTimeout(80);
+      const horizontal = dx > dy;
+      assert.equal(await range.evaluate(el => el.parentElement.classList.contains('adjusting')), horizontal);
+      assert.equal(await panel.evaluate(el => el.open), true);
+      if (horizontal) {
+        assert.equal(await panel.evaluate(el => el.scrollTop), before);
+        assert.equal(await range.evaluate(el => getComputedStyle(el.labels[0]).opacity), '1');
+        assert.equal(await range.evaluate(el => el.labels[0].querySelector('output').value.startsWith(el.value)), true);
+      }
       await touch('touchEnd', 1);
+      assert.equal(await panel.locator('.adjusting').count(), 0);
+      assert.equal(await panel.evaluate(el => el.open), true);
       await page.waitForTimeout(50);
     };
     const before = await panel.evaluate(el => el.scrollTop);
